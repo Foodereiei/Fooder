@@ -1,0 +1,23 @@
+{
+  "name": "fooder",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "test:empty-deck": "node tests/empty-deck.mjs",
+    "test:anon-writes": "node tests/anon-cannot-write-submissions.mjs",
+    "test:no-service-role": "node tests/service-role-absent.mjs"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2"
+  }
+}
