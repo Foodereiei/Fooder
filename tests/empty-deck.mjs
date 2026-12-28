@@ -2,7 +2,7 @@ import { loadLocalEnv, requireEnv } from "./load-local-env.mjs";
 
 loadLocalEnv();
 
-const APP = process.env.FOODER_APP_URL ?? "http://127.0.0.1:3000";
+const APP = process.env.FOODER_APP_URL ?? "https://fooder-livid.vercel.app";
 const API = requireEnv("NEXT_PUBLIC_SUPABASE_URL");
 const SERVICE = requireEnv("SUPABASE_SERVICE_ROLE_KEY");
 const EMPTY = "ยังไม่มี Menu Listing";
@@ -52,6 +52,9 @@ async function clearApproved() {
     await rest(`/rest/v1/submissions?id=eq.${row.id}`, { method: "DELETE" });
   }
 }
+
+console.log(`empty-deck seam target: ${APP}`);
+console.log(`empty-deck catalog: ${new URL(API).origin}`);
 
 const home = await page("/");
 assert(home.status === 200, `GET / expected 200, got ${home.status}`);
