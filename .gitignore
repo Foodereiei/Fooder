@@ -6,3 +6,5 @@ out
 *.tsbuildinfo
 .scratch
 .vercel
+.env*
+!.env.example
