@@ -1,10 +1,11 @@
-import { FORM_STUB_COPY } from "@/lib/domain";
+import { FORM_TITLE_COPY } from "@/lib/domain";
+import { ContributorForm } from "./contributor-form";
 
-export default function FormStubPage() {
+export default function FormPage() {
   return (
     <main>
-      <h1>{FORM_STUB_COPY}</h1>
-      <p>หน้านี้ยังไม่เปิดรับข้อมูล</p>
+      <h1>{FORM_TITLE_COPY}</h1>
+      <ContributorForm />
       <p>
         <a href="/">กลับไปเลือกอาหาร</a>
       </p>

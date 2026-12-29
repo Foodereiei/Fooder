@@ -27,3 +27,42 @@ main {
 a {
   color: #9a3412;
 }
+
+form,
+form label,
+form fieldset {
+  display: grid;
+  gap: 8px;
+}
+
+form {
+  gap: 16px;
+}
+
+form input,
+form select,
+form button {
+  width: 100%;
+  font: inherit;
+  padding: 10px 12px;
+}
+
+form fieldset {
+  border: 1px solid #e7d5c4;
+  padding: 12px;
+}
+
+form .check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+form .check input {
+  width: auto;
+}
+
+form .error {
+  color: #9a3412;
+  margin: 0;
+}

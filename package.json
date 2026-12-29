@@ -7,9 +7,11 @@
     "start": "next start --port 3000",
     "test:empty-deck": "node tests/empty-deck.mjs",
     "test:anon-writes": "node tests/anon-cannot-write-submissions.mjs",
-    "test:no-service-role": "node tests/service-role-absent.mjs"
+    "test:no-service-role": "node tests/service-role-absent.mjs",
+    "test:form-pending": "node tests/form-pending.mjs"
   },
   "dependencies": {
+    "heic2any": "^0.0.4",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

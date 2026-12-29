@@ -49,7 +49,50 @@ export type Deck =
   | { kind: "empty" }
   | { kind: "listings"; listings: [MenuListing, ...MenuListing[]] };
 
+/** New Shop a Contributor is creating on the form. */
+export type ShopDraft =
+  | {
+      kind: "storefront";
+      stall: false;
+      name: string;
+      mapOrCoords: string;
+      openingHours: string;
+    }
+  | {
+      kind: "storefront";
+      stall: true;
+      name: string;
+      foodCourtName: string;
+      foodCourtMapOrCoords: string;
+      stallLandmark: string;
+      openingHours: string;
+    }
+  | {
+      kind: "cart";
+      name: string;
+      mapOrCoords: string;
+      landmark: string;
+    }
+  | {
+      kind: "delivery_only";
+      name: string;
+      orderLink: string;
+    };
+
+export type DishDraft = {
+  dishName: string;
+  photoPath: string;
+  price?: number;
+};
+
+export type SubmissionBatch = {
+  shop: ShopDraft;
+  dishes: [DishDraft, ...DishDraft[]];
+};
+
 export const EMPTY_DECK_COPY = "ยังไม่มี Menu Listing";
 export const FORM_LINK_COPY = "ไปที่ฟอร์ม";
 export const NONEMPTY_DECK_COPY = "มี Menu Listing";
-export const FORM_STUB_COPY = "ฟอร์มส่งรายการ";
+export const FORM_TITLE_COPY = "ส่งร้านและเมนู";
+export const FORM_WAITING_COPY = "รายการนี้รอการตรวจสอบ";
+export const FORM_MORE_COPY = "ส่งเพิ่ม";
