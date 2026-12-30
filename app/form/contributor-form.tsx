@@ -37,6 +37,7 @@ export function ContributorForm() {
   const [mapOrCoords, setMapOrCoords] = useState("");
   const [openingHours, setOpeningHours] = useState("");
   const [existingShopId, setExistingShopId] = useState("");
+  const [hoursLocked, setHoursLocked] = useState(false);
   const [foodCourtName, setFoodCourtName] = useState("");
   const [foodCourtMapOrCoords, setFoodCourtMapOrCoords] = useState("");
   const [existingFoodCourtId, setExistingFoodCourtId] = useState("");
@@ -124,6 +125,7 @@ export function ContributorForm() {
     setShopName(shop.name);
     setMapOrCoords(`${shop.latitude},${shop.longitude}`);
     setOpeningHours(shop.openingHours ?? "");
+    setHoursLocked(Boolean(shop.openingHours));
     setSuggestOpen(false);
   }
 
@@ -143,6 +145,7 @@ export function ContributorForm() {
     setMapOrCoords("");
     setOpeningHours("");
     setExistingShopId("");
+    setHoursLocked(false);
     setFoodCourtName("");
     setFoodCourtMapOrCoords("");
     setExistingFoodCourtId("");
@@ -226,6 +229,7 @@ export function ContributorForm() {
           onChange={(event) => {
             setShopName(event.target.value);
             setExistingShopId("");
+            setHoursLocked(false);
             setSuggestOpen(true);
           }}
           onFocus={() => setSuggestOpen(true)}
@@ -255,6 +259,7 @@ export function ContributorForm() {
             if (next !== "storefront") {
               setStall(false);
               setExistingShopId("");
+              setHoursLocked(false);
             }
           }}
         >
@@ -271,7 +276,10 @@ export function ContributorForm() {
             checked={stall}
             onChange={(event) => {
               setStall(event.target.checked);
-              if (event.target.checked) setExistingShopId("");
+              if (event.target.checked) {
+                setExistingShopId("");
+                setHoursLocked(false);
+              }
             }}
           />
           ร้านนี้อยู่ในศูนย์อาหาร
@@ -286,6 +294,7 @@ export function ContributorForm() {
               name="mapOrCoords"
               required
               autoComplete="off"
+              readOnly={Boolean(existingShopId)}
               value={mapOrCoords}
               onChange={(event) => setMapOrCoords(event.target.value)}
             />
@@ -296,6 +305,7 @@ export function ContributorForm() {
               name="openingHours"
               required
               autoComplete="off"
+              readOnly={hoursLocked}
               value={openingHours}
               onChange={(event) => setOpeningHours(event.target.value)}
             />
@@ -340,6 +350,7 @@ export function ContributorForm() {
               name="foodCourtMapOrCoords"
               required
               autoComplete="off"
+              readOnly={Boolean(existingFoodCourtId)}
               value={foodCourtMapOrCoords}
               onChange={(event) => setFoodCourtMapOrCoords(event.target.value)}
             />

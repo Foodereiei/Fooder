@@ -27,23 +27,48 @@ export type Shop = {
 
 export type SubmissionStatus = "pending" | "approved" | "rejected" | "hidden";
 
-export type ApprovalAction = "approve" | "reject" | "hide";
+export type ApprovalAction = "approve" | "reject" | "hide" | "restore";
 
-const APPROVAL_TRANSITIONS: {
-  [Status in SubmissionStatus]?: {
+export const APPROVAL_TRANSITIONS: {
+  [Status in SubmissionStatus]: {
     [Action in ApprovalAction]?: SubmissionStatus;
   };
 } = {
   pending: { approve: "approved", reject: "rejected" },
   approved: { hide: "hidden" },
+  rejected: { restore: "pending" },
+  hidden: { restore: "approved" },
 };
 
 export function nextApprovalStatus(
   status: SubmissionStatus,
   action: ApprovalAction,
 ): SubmissionStatus | null {
-  return APPROVAL_TRANSITIONS[status]?.[action] ?? null;
+  return APPROVAL_TRANSITIONS[status][action] ?? null;
 }
+
+export function approvalActionsFor(
+  status: SubmissionStatus,
+): ApprovalAction[] {
+  return Object.keys(APPROVAL_TRANSITIONS[status]) as ApprovalAction[];
+}
+
+export type AdminPlace = {
+  shopId: string;
+  shopName: string;
+  kind: ShopKind;
+  latitude?: number;
+  longitude?: number;
+  landmark?: string;
+  openingHours?: string;
+  orderLink?: string;
+  foodCourtId?: string;
+  foodCourtName?: string;
+  foodCourtLatitude?: number;
+  foodCourtLongitude?: number;
+  mapsUrl?: string;
+  outsideEatingArea: boolean;
+};
 
 export type AdminSubmission = {
   id: string;
@@ -54,12 +79,22 @@ export type AdminSubmission = {
   shopId: string;
   shopName: string;
   status: SubmissionStatus;
+  place: AdminPlace;
 };
 
 export type AdminQueue = {
   pending: AdminSubmission[];
   approved: AdminSubmission[];
+  rejected: AdminSubmission[];
+  hidden: AdminSubmission[];
 };
+
+export type PlaceCorrection =
+  | { kind: "shop-pin"; shopId: string; mapOrCoords: string }
+  | { kind: "food-court-pin"; foodCourtId: string; mapOrCoords: string }
+  | { kind: "hours"; shopId: string; openingHours: string }
+  | { kind: "landmark"; shopId: string; landmark: string }
+  | { kind: "order-link"; shopId: string; orderLink: string };
 
 export type ApprovalResult =
   | { ok: true }
@@ -183,7 +218,33 @@ export const ADMIN_APPROVED_COPY = "รายการที่อนุมั�
 export const ADMIN_APPROVE_COPY = "อนุมัติ";
 export const ADMIN_REJECT_COPY = "ปฏิเสธ";
 export const ADMIN_HIDE_COPY = "ซ่อน";
+export const ADMIN_RESTORE_COPY = "คืนค่า";
 export const ADMIN_PRICE_COPY = "ราคา";
 export const ADMIN_EMPTY_COPY = "ไม่มีรายการ";
 export const ADMIN_PREVIEW_COPY = "หน้าพรีวิวใช้แอดมินไม่ได้";
 export const ADMIN_LOCKED_COPY = "ต้องใส่รหัสผ่าน";
+export const ADMIN_REJECTED_COPY = "รายการที่ปฏิเสธ";
+export const ADMIN_HIDDEN_COPY = "รายการที่ซ่อน";
+export const ADMIN_KIND_COPY = "ประเภทร้าน";
+export const ADMIN_COORDS_COPY = "พิกัด";
+export const ADMIN_LANDMARK_COPY = "จุดสังเกต";
+export const ADMIN_HOURS_COPY = "เวลาเปิด";
+export const ADMIN_ORDER_LINK_COPY = "ลิงก์สั่งอาหาร";
+export const ADMIN_MAPS_COPY = "เปิดใน Google Maps";
+export const ADMIN_OUTSIDE_COPY = "อยู่นอกพื้นที่กิน";
+export const ADMIN_FOOD_COURT_COPY = "ศูนย์อาหาร";
+export const ADMIN_FOOD_COURT_COORDS_COPY = "พิกัดศูนย์อาหาร";
+export const ADMIN_CORRECT_PIN_COPY = "แก้พิกัด";
+export const ADMIN_CORRECT_HOURS_COPY = "แก้เวลาเปิด";
+export const ADMIN_CORRECT_LANDMARK_COPY = "แก้จุดสังเกต";
+export const ADMIN_CORRECT_ORDER_LINK_COPY = "แก้ลิงก์สั่งอาหาร";
+export const ADMIN_MAP_OR_COORDS_COPY = "ลิงก์แผนที่หรือพิกัด";
+export const SHOP_KIND_STOREFRONT_COPY = "หน้าร้าน";
+export const SHOP_KIND_CART_COPY = "รถเข็น";
+export const SHOP_KIND_DELIVERY_COPY = "สั่งอย่างเดียว";
+
+export function shopKindCopy(kind: ShopKind): string {
+  if (kind === "storefront") return SHOP_KIND_STOREFRONT_COPY;
+  if (kind === "cart") return SHOP_KIND_CART_COPY;
+  return SHOP_KIND_DELIVERY_COPY;
+}

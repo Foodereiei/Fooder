@@ -3,6 +3,10 @@ export type Coords = {
   longitude: number;
 };
 
+export function googleMapsUrl(latitude: number, longitude: number): string {
+  return `https://www.google.com/maps?q=${latitude},${longitude}`;
+}
+
 const SHORT_LINK_HOSTS = new Set(["maps.app.goo.gl", "goo.gl"]);
 
 function inRange(latitude: number, longitude: number): boolean {

@@ -1,0 +1,3 @@
+# Admin corrects Shop place fields
+
+A **Diner** is sent to a **Shop** from the pin, hours, landmark, or order link on that **Shop**, so a wrong place field would send people to the wrong destination. The **Admin** may correct those fields on `/admin` after the shared password check, including moving a pin by pasting coordinates or a map link. The **Admin** still may not edit dish name, **Shop** name, photo, or **Shop Kind**; those mistakes are rejected or hidden. Place corrections belong to the **Shop** or **Food Court**, so one fix updates every **Submission** for that place. `/osm` stays a separate **Maintainer** page with its own import secret.

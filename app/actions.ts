@@ -232,7 +232,7 @@ export async function submitBatch(
     ) {
       const existing = await readSearchableShop(batch.shop.existingShopId);
       shopId = existing.id;
-      if (existing.openingHours !== batch.shop.openingHours) {
+      if (!existing.openingHours && batch.shop.openingHours) {
         await updateShopHours(shopId, batch.shop.openingHours);
       }
     } else {

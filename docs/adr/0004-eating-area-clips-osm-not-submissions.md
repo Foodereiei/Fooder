@@ -1,0 +1,3 @@
+# Eating Area clips OSM import, not Contributor Submissions
+
+The **Eating Area** is the home map for the OpenStreetMap import, so typeahead starts with campus, nearby gates, back-campus sois, and Nimman. A **Contributor** may still submit a **Shop** outside that polygon, and an **Admin** may approve it, because a real dish just outside the drawn edge is still useful and the form already requires a map pin. OSM import stays clipped to the polygon. A later OSM refresh may add new places and update names, but it must not overwrite coordinates that already exist, and it may fill opening hours only when a **Shop** still has none.

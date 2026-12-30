@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   applyApproval,
+  applyPlaceCorrection,
   parseApprovalAction,
+  parsePlaceCorrection,
   unlockAdminSession,
 } from "@/lib/admin-approval";
 
@@ -33,5 +35,19 @@ export async function decideSubmission(formData: FormData): Promise<void> {
   }
   revalidatePath("/admin");
   revalidatePath("/");
+  redirect("/admin");
+}
+
+export async function correctPlace(formData: FormData): Promise<void> {
+  const correction = parsePlaceCorrection(formData);
+  if (!correction) {
+    redirect("/admin?error=place");
+  }
+  const result = await applyPlaceCorrection(correction);
+  if (!result.ok) {
+    redirect("/admin?error=place");
+  }
+  revalidatePath("/admin");
+  revalidatePath("/form");
   redirect("/admin");
 }

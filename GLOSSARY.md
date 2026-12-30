@@ -1,6 +1,6 @@
 # Fooder
 
-Fooder helps a **Diner** choose what to eat when they do not know what they want, starting with **Shops** in the **Eating Area**.
+Fooder helps a **Diner** choose what to eat when they do not know what they want, starting with **Shops** around the **Eating Area**.
 
 ## Language
 
@@ -12,8 +12,16 @@ _Avoid_: User, customer, player
 A person who submits a **Shop** and a **Menu Listing** through the collection form.
 _Avoid_: User, reporter, admin
 
+**Admin**:
+The person who unlocks `/admin` with the shared password to decide **Approval** and to correct a **Shop** location, hours, landmark, or order link.
+_Avoid_: Maintainer, moderator, user
+
+**Maintainer**:
+The person who reviews the **Eating Area** polygon and runs a manual OSM import with the import secret.
+_Avoid_: Admin, operator
+
 **Eating Area**:
-The round-one geographic scope: Chiang Mai University campus, the gates immediately around it, the sois behind campus, and Nimman.
+The home map Fooder imports from OpenStreetMap: Chiang Mai University campus, the gates immediately around it, the sois behind campus, and Nimman. A **Contributor** may still submit a **Shop** outside this area.
 _Avoid_: CMU, near university, around campus, in มช
 
 **Food Court**:
@@ -21,7 +29,7 @@ A named eating place that contains several stall **Shops**. The **Food Court** i
 _Avoid_: Canteen, food center, โรงอาหาร as a shop
 
 **Shop**:
-A food or drink vendor in the **Eating Area** that a **Diner** can get food from, of one **Shop Kind**. A stall inside a **Food Court** is its own **Shop**. A cafe is a **Shop**.
+A food or drink vendor that a **Diner** can get food from, of one **Shop Kind**. A stall inside a **Food Court** is its own **Shop**. A cafe is a **Shop**.
 _Avoid_: Restaurant, stall, place, vendor
 
 **Shop Kind**:
@@ -37,7 +45,7 @@ One **Contributor** report of a dish at a **Shop**, including its photo. Several
 _Avoid_: Entry, post, form data
 
 **Approval**:
-A human decision that a **Submission** may be shown to **Diners**. An approved **Submission** can later be hidden again.
+A human decision that a **Submission** may be shown to **Diners**. An approved **Submission** can later be hidden. A rejected **Submission** can be restored to pending. A hidden **Submission** can be restored to approved.
 _Avoid_: Review, moderation, publish
 
 **Round**:
