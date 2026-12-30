@@ -7,6 +7,7 @@ loadLocalEnv();
 const SERVICE = requireEnv("SUPABASE_SERVICE_ROLE_KEY");
 const SECRET = process.env.SUPABASE_SECRET_KEY ?? "";
 const OSM_SECRET = process.env.OSM_IMPORT_SECRET ?? "";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "";
 
 const roots = ["app", "lib", ".next/static"];
 const hits = [];
@@ -39,11 +40,15 @@ function walk(dir) {
     if (OSM_SECRET && text.includes(OSM_SECRET)) {
       hits.push(path);
     }
+    if (ADMIN_PASSWORD && text.includes(ADMIN_PASSWORD)) {
+      hits.push(path);
+    }
     if (
       isClientFile(path, text) &&
       (text.includes("SERVICE_ROLE") ||
         text.includes("SUPABASE_SERVICE_ROLE") ||
-        text.includes("OSM_IMPORT_SECRET"))
+        text.includes("OSM_IMPORT_SECRET") ||
+        text.includes("ADMIN_PASSWORD"))
     ) {
       hits.push(path);
     }
@@ -64,12 +69,15 @@ try {
   if (/^NEXT_PUBLIC_.*OSM_IMPORT/m.test(envLocal)) {
     throw new Error("OSM import secret is exposed as a NEXT_PUBLIC_ variable");
   }
+  if (/^NEXT_PUBLIC_.*ADMIN_PASSWORD/m.test(envLocal)) {
+    throw new Error("admin password is exposed as a NEXT_PUBLIC_ variable");
+  }
 } catch (error) {
   if (error && error.code !== "ENOENT") throw error;
 }
 
 if (APP) {
-  for (const path of ["/", "/form", "/osm"]) {
+  for (const path of ["/", "/form", "/osm", "/admin"]) {
     const response = await fetch(`${APP}${path}`);
     const html = await response.text();
     if (html.includes(SERVICE) || (SECRET && html.includes(SECRET))) {
@@ -77,6 +85,9 @@ if (APP) {
     }
     if (OSM_SECRET && html.includes(OSM_SECRET)) {
       throw new Error(`OSM import secret found in ${APP}${path} HTML`);
+    }
+    if (ADMIN_PASSWORD && html.includes(ADMIN_PASSWORD)) {
+      throw new Error(`admin password found in ${APP}${path} HTML`);
     }
     const assetUrls = [...html.matchAll(/\/_next\/static\/[^"']+/g)].map(
       (match) => match[0],
@@ -89,6 +100,9 @@ if (APP) {
       }
       if (OSM_SECRET && body.includes(OSM_SECRET)) {
         throw new Error(`OSM import secret found in ${APP}${asset}`);
+      }
+      if (ADMIN_PASSWORD && body.includes(ADMIN_PASSWORD)) {
+        throw new Error(`admin password found in ${APP}${asset}`);
       }
     }
   }

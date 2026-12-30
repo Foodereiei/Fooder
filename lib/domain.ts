@@ -27,6 +27,46 @@ export type Shop = {
 
 export type SubmissionStatus = "pending" | "approved" | "rejected" | "hidden";
 
+export type ApprovalAction = "approve" | "reject" | "hide";
+
+const APPROVAL_TRANSITIONS: {
+  [Status in SubmissionStatus]?: {
+    [Action in ApprovalAction]?: SubmissionStatus;
+  };
+} = {
+  pending: { approve: "approved", reject: "rejected" },
+  approved: { hide: "hidden" },
+};
+
+export function nextApprovalStatus(
+  status: SubmissionStatus,
+  action: ApprovalAction,
+): SubmissionStatus | null {
+  return APPROVAL_TRANSITIONS[status]?.[action] ?? null;
+}
+
+export type AdminSubmission = {
+  id: string;
+  dishName: string;
+  photoPath: string;
+  photoUrl: string;
+  price?: number;
+  shopId: string;
+  shopName: string;
+  status: SubmissionStatus;
+};
+
+export type AdminQueue = {
+  pending: AdminSubmission[];
+  approved: AdminSubmission[];
+};
+
+export type ApprovalResult =
+  | { ok: true }
+  | { ok: false; message: string };
+
+export type AdminGate = "locked" | "unlocked";
+
 export type Submission = {
   id: string;
   shopId: string;
@@ -134,3 +174,16 @@ export const NONEMPTY_DECK_COPY = "มี Menu Listing";
 export const FORM_TITLE_COPY = "ส่งร้านและเมนู";
 export const FORM_WAITING_COPY = "รายการนี้รอการตรวจสอบ";
 export const FORM_MORE_COPY = "ส่งเพิ่ม";
+export const ADMIN_TITLE_COPY = "แอดมิน";
+export const ADMIN_PASSWORD_COPY = "รหัสผ่าน";
+export const ADMIN_UNLOCK_COPY = "เข้าสู่ระบบ";
+export const ADMIN_WRONG_PASSWORD_COPY = "รหัสผ่านไม่ถูกต้อง";
+export const ADMIN_PENDING_COPY = "รายการรอตรวจ";
+export const ADMIN_APPROVED_COPY = "รายการที่อนุมัติแล้ว";
+export const ADMIN_APPROVE_COPY = "อนุมัติ";
+export const ADMIN_REJECT_COPY = "ปฏิเสธ";
+export const ADMIN_HIDE_COPY = "ซ่อน";
+export const ADMIN_PRICE_COPY = "ราคา";
+export const ADMIN_EMPTY_COPY = "ไม่มีรายการ";
+export const ADMIN_PREVIEW_COPY = "หน้าพรีวิวใช้แอดมินไม่ได้";
+export const ADMIN_LOCKED_COPY = "ต้องใส่รหัสผ่าน";

@@ -10,7 +10,8 @@
     "test:no-service-role": "node tests/service-role-absent.mjs",
     "test:form-pending": "node tests/form-pending.mjs",
     "test:osm-import": "node tests/osm-import.mjs",
-    "test:food-court-form": "node tests/food-court-form.mjs"
+    "test:food-court-form": "node tests/food-court-form.mjs",
+    "test:admin-approval": "node tests/admin-approval.mjs"
   },
   "dependencies": {
     "heic2any": "^0.0.4",
