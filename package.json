@@ -8,7 +8,9 @@
     "test:empty-deck": "node tests/empty-deck.mjs",
     "test:anon-writes": "node tests/anon-cannot-write-submissions.mjs",
     "test:no-service-role": "node tests/service-role-absent.mjs",
-    "test:form-pending": "node tests/form-pending.mjs"
+    "test:form-pending": "node tests/form-pending.mjs",
+    "test:osm-import": "node tests/osm-import.mjs",
+    "test:food-court-form": "node tests/food-court-form.mjs"
   },
   "dependencies": {
     "heic2any": "^0.0.4",

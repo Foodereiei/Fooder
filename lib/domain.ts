@@ -49,6 +49,42 @@ export type Deck =
   | { kind: "empty" }
   | { kind: "listings"; listings: [MenuListing, ...MenuListing[]] };
 
+/** OSM element id: n123, w123, or r123. */
+export type OsmId = string;
+
+/** Closed ring of [lon, lat] pairs. First vertex equals last. */
+export type EatingAreaRing = [number, number][];
+
+export type OsmPlace = {
+  osmId: OsmId;
+  name: string;
+  nameTh?: string;
+  nameEn?: string;
+  lat: number;
+  lon: number;
+  openingHours?: string;
+  kind: "shop" | "food_court";
+};
+
+export type SearchableShop = {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  openingHours?: string;
+  osmId?: string;
+  nameTh?: string;
+  nameEn?: string;
+};
+
+export type SearchableFoodCourt = {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  osmId?: string;
+};
+
 /** New Shop a Contributor is creating on the form. */
 export type ShopDraft =
   | {
@@ -57,6 +93,7 @@ export type ShopDraft =
       name: string;
       mapOrCoords: string;
       openingHours: string;
+      existingShopId?: string;
     }
   | {
       kind: "storefront";
@@ -66,6 +103,7 @@ export type ShopDraft =
       foodCourtMapOrCoords: string;
       stallLandmark: string;
       openingHours: string;
+      existingFoodCourtId?: string;
     }
   | {
       kind: "cart";

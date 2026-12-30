@@ -37,6 +37,82 @@ async function insertRow(
   }
 }
 
+async function readFoodCourt(
+  id: string,
+): Promise<{ id: string; latitude: number; longitude: number }> {
+  const { url, anonKey } = publicSupabase();
+  const endpoint = new URL("/rest/v1/food_courts", url);
+  endpoint.searchParams.set("id", `eq.${id}`);
+  endpoint.searchParams.set("select", "id,latitude,longitude");
+  const response = await fetch(endpoint, {
+    headers: {
+      apikey: anonKey,
+      Authorization: `Bearer ${anonKey}`,
+    },
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error("ค้นหาศูนย์อาหารไม่สำเร็จ");
+  const rows: unknown = await response.json();
+  if (!Array.isArray(rows) || rows.length !== 1) {
+    throw new Error("ไม่พบศูนย์อาหารที่เลือก");
+  }
+  const row = rows[0] as {
+    id?: unknown;
+    latitude?: unknown;
+    longitude?: unknown;
+  };
+  if (typeof row.id !== "string") throw new Error("ไม่พบศูนย์อาหารที่เลือก");
+  if (typeof row.latitude !== "number" || typeof row.longitude !== "number") {
+    throw new Error("ไม่พบศูนย์อาหารที่เลือก");
+  }
+  return { id: row.id, latitude: row.latitude, longitude: row.longitude };
+}
+
+async function readSearchableShop(
+  id: string,
+): Promise<{ id: string; openingHours: string | null }> {
+  const { url, anonKey } = publicSupabase();
+  const endpoint = new URL("/rest/v1/shops", url);
+  endpoint.searchParams.set("id", `eq.${id}`);
+  endpoint.searchParams.set("searchable", "eq.true");
+  endpoint.searchParams.set("select", "id,opening_hours");
+  const response = await fetch(endpoint, {
+    headers: {
+      apikey: anonKey,
+      Authorization: `Bearer ${anonKey}`,
+    },
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error("ค้นหาร้านไม่สำเร็จ");
+  const rows: unknown = await response.json();
+  if (!Array.isArray(rows) || rows.length !== 1) {
+    throw new Error("ไม่พบร้านที่เลือก");
+  }
+  const row = rows[0] as { id?: unknown; opening_hours?: unknown };
+  if (typeof row.id !== "string") throw new Error("ไม่พบร้านที่เลือก");
+  return {
+    id: row.id,
+    openingHours: typeof row.opening_hours === "string" ? row.opening_hours : null,
+  };
+}
+
+async function updateShopHours(id: string, openingHours: string): Promise<void> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceKey) throw new Error("ตั้งค่าระบบไม่ครบ");
+  const response = await fetch(`${url}/rest/v1/shops?id=eq.${id}`, {
+    method: "PATCH",
+    headers: {
+      apikey: serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify({ opening_hours: openingHours }),
+  });
+  if (!response.ok) throw new Error("บันทึกไม่สำเร็จ");
+}
+
 async function photoExists(path: string): Promise<boolean> {
   const { url } = publicSupabase();
   const response = await fetch(
@@ -54,22 +130,36 @@ async function shopRow(
   foodCourt?: Record<string, unknown>;
 }> {
   if (shop.kind === "storefront" && shop.stall) {
-    const coords = await resolveMapOrCoords(shop.foodCourtMapOrCoords);
-    const foodCourtId = crypto.randomUUID();
-    return {
-      foodCourt: {
+    let foodCourtId: string;
+    let latitude: number;
+    let longitude: number;
+    let foodCourt: Record<string, unknown> | undefined;
+    if (shop.existingFoodCourtId) {
+      const existing = await readFoodCourt(shop.existingFoodCourtId);
+      foodCourtId = existing.id;
+      latitude = existing.latitude;
+      longitude = existing.longitude;
+    } else {
+      const coords = await resolveMapOrCoords(shop.foodCourtMapOrCoords);
+      foodCourtId = crypto.randomUUID();
+      latitude = coords.latitude;
+      longitude = coords.longitude;
+      foodCourt = {
         id: foodCourtId,
         name: shop.foodCourtName,
-        latitude: coords.latitude,
-        longitude: coords.longitude,
-      },
+        latitude,
+        longitude,
+      };
+    }
+    return {
+      foodCourt,
       shop: {
         id,
         name: shop.name,
         kind: "storefront",
         food_court_id: foodCourtId,
-        latitude: coords.latitude,
-        longitude: coords.longitude,
+        latitude,
+        longitude,
         landmark: shop.stallLandmark,
         opening_hours: shop.openingHours,
         source: "contributor",
@@ -134,12 +224,24 @@ export async function submitBatch(
       }
     }
 
-    const shopId = crypto.randomUUID();
-    const rows = await shopRow(shopId, batch.shop);
-    if (rows.foodCourt) {
-      await insertRow("food_courts", rows.foodCourt);
+    let shopId = crypto.randomUUID();
+    if (
+      batch.shop.kind === "storefront" &&
+      !batch.shop.stall &&
+      batch.shop.existingShopId
+    ) {
+      const existing = await readSearchableShop(batch.shop.existingShopId);
+      shopId = existing.id;
+      if (existing.openingHours !== batch.shop.openingHours) {
+        await updateShopHours(shopId, batch.shop.openingHours);
+      }
+    } else {
+      const rows = await shopRow(shopId, batch.shop);
+      if (rows.foodCourt) {
+        await insertRow("food_courts", rows.foodCourt);
+      }
+      await insertRow("shops", rows.shop);
     }
-    await insertRow("shops", rows.shop);
 
     for (const dish of batch.dishes) {
       const submission: Record<string, unknown> = {

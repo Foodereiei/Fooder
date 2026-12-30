@@ -6,10 +6,16 @@ loadLocalEnv();
 
 const SERVICE = requireEnv("SUPABASE_SERVICE_ROLE_KEY");
 const SECRET = process.env.SUPABASE_SECRET_KEY ?? "";
+const OSM_SECRET = process.env.OSM_IMPORT_SECRET ?? "";
 
 const roots = ["app", "lib", ".next/static"];
 const hits = [];
 const APP = process.env.FOODER_APP_URL;
+
+function isClientFile(path, text) {
+  if (path.includes(".next/static") || path.includes(".next\\static")) return true;
+  return /^\s*["']use client["']/.test(text);
+}
 
 function walk(dir) {
   let entries;
@@ -30,7 +36,15 @@ function walk(dir) {
     if (text.includes(SERVICE) || (SECRET && text.includes(SECRET))) {
       hits.push(path);
     }
-    if (text.includes("SERVICE_ROLE") || text.includes("SUPABASE_SERVICE_ROLE")) {
+    if (OSM_SECRET && text.includes(OSM_SECRET)) {
+      hits.push(path);
+    }
+    if (
+      isClientFile(path, text) &&
+      (text.includes("SERVICE_ROLE") ||
+        text.includes("SUPABASE_SERVICE_ROLE") ||
+        text.includes("OSM_IMPORT_SECRET"))
+    ) {
       hits.push(path);
     }
   }
@@ -47,16 +61,22 @@ try {
   if (/^NEXT_PUBLIC_.*SERVICE/m.test(envLocal)) {
     throw new Error("service role key is exposed as a NEXT_PUBLIC_ variable");
   }
+  if (/^NEXT_PUBLIC_.*OSM_IMPORT/m.test(envLocal)) {
+    throw new Error("OSM import secret is exposed as a NEXT_PUBLIC_ variable");
+  }
 } catch (error) {
   if (error && error.code !== "ENOENT") throw error;
 }
 
 if (APP) {
-  for (const path of ["/", "/form"]) {
+  for (const path of ["/", "/form", "/osm"]) {
     const response = await fetch(`${APP}${path}`);
     const html = await response.text();
     if (html.includes(SERVICE) || (SECRET && html.includes(SECRET))) {
       throw new Error(`service role material found in ${APP}${path} HTML`);
+    }
+    if (OSM_SECRET && html.includes(OSM_SECRET)) {
+      throw new Error(`OSM import secret found in ${APP}${path} HTML`);
     }
     const assetUrls = [...html.matchAll(/\/_next\/static\/[^"']+/g)].map(
       (match) => match[0],
@@ -66,6 +86,9 @@ if (APP) {
       const body = await assetResponse.text();
       if (body.includes(SERVICE) || (SECRET && body.includes(SECRET))) {
         throw new Error(`service role material found in ${APP}${asset}`);
+      }
+      if (OSM_SECRET && body.includes(OSM_SECRET)) {
+        throw new Error(`OSM import secret found in ${APP}${asset}`);
       }
     }
   }

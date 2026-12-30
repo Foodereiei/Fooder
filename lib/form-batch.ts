@@ -31,6 +31,9 @@ function parsePhotoPath(raw: string): string {
   return raw;
 }
 
+const SHOP_ID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 function parseShop(formData: FormData): ShopDraft {
   const name = requireText(formData, "shopName", "ชื่อร้าน");
   const kind = textField(formData, "shopKind");
@@ -38,7 +41,7 @@ function parseShop(formData: FormData): ShopDraft {
   if (kind === "storefront") {
     const openingHours = requireText(formData, "openingHours", "เวลาเปิด");
     if (textField(formData, "stall") === "yes") {
-      return {
+      const draft: ShopDraft = {
         kind: "storefront",
         stall: true,
         name,
@@ -51,14 +54,30 @@ function parseShop(formData: FormData): ShopDraft {
         stallLandmark: requireText(formData, "stallLandmark", "จุดสังเกตร้าน"),
         openingHours,
       };
+      const existingFoodCourtId = textField(formData, "foodCourtId");
+      if (existingFoodCourtId) {
+        if (!SHOP_ID.test(existingFoodCourtId)) {
+          throw new Error("ศูนย์อาหารที่เลือกไม่ถูกต้อง");
+        }
+        draft.existingFoodCourtId = existingFoodCourtId;
+      }
+      return draft;
     }
-    return {
+    const draft: ShopDraft = {
       kind: "storefront",
       stall: false,
       name,
       mapOrCoords: requireText(formData, "mapOrCoords", "ลิงก์แผนที่หรือพิกัด"),
       openingHours,
     };
+    const existingShopId = textField(formData, "shopId");
+    if (existingShopId) {
+      if (!SHOP_ID.test(existingShopId)) {
+        throw new Error("ร้านที่เลือกไม่ถูกต้อง");
+      }
+      draft.existingShopId = existingShopId;
+    }
+    return draft;
   }
 
   if (kind === "cart") {
